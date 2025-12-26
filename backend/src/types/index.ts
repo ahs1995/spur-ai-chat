@@ -15,3 +15,8 @@ export interface ChatResponse {
   reply: string;
   sessionId: string;
 }
+
+export interface Conversation {
+  id: string;
+  createdAt: string;
+}
