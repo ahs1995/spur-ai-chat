@@ -2,15 +2,15 @@ import Database from "better-sqlite3";
 import { v4 as uuidv4 } from "uuid";
 import path from "path";
 import { fileURLToPath } from "url";
-import { FAQ_KNOWLEDGE } from "../types/faqs";
-import { Message } from "../types";
+import fs from "fs";
+import { FAQ_KNOWLEDGE } from "../types/faqs.js";
+import { Message } from "../types/index.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const DB_PATH =
   process.env.DB_PATH || path.join(__dirname, "../../data/spur.db");
 
-const fs = require("fs");
 fs.mkdirSync(path.dirname(DB_PATH), { recursive: true });
 
 const db = new Database(DB_PATH);

@@ -5,6 +5,8 @@ import MessageList from "./MessageList";
 import ChatInput from "./ChatInput";
 import type { Message, ChatResponse } from "../types";
 
+const API_BASE = import.meta.env.VITE_API_URL || "";
+
 export default function ChatWidget() {
   const [messages, setMessages] = useState<Message[]>([]);
   const [sessionId, setSessionId] = useState<string | null>(null);
@@ -22,7 +24,7 @@ export default function ChatWidget() {
 
   const fetchHistory = async (id: string) => {
     try {
-      const res = await fetch(`/api/${id}/messages`);
+      const res = await fetch(`${API_BASE}/api/${id}/messages`);
       if (res.ok) {
         const history = (await res.json()) as Message[];
         setMessages(history);
@@ -54,7 +56,7 @@ export default function ChatWidget() {
     }
 
     try {
-      const res = await fetch("/api/message", {
+      const res = await fetch(`${API_BASE}/api/message`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ message, sessionId: currentSessionId }),

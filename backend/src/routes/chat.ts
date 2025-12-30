@@ -5,9 +5,9 @@ import {
   saveMessage,
   getConversationMessages,
   conversationExists,
-} from "../db/init";
-import { generateReply } from "../services/llm.service";
-import { ChatResponse } from "../types";
+} from "../db/init.js";
+import { generateReply } from "../services/llm.service.js";
+import { ChatResponse } from "../types/index.js";
 
 const router = Router();
 

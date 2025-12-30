@@ -1,7 +1,7 @@
 import OpenAI from "openai";
 import { z } from "zod";
-import { Message } from "../types";
-import { FAQ_KNOWLEDGE } from "../types/faqs";
+import { Message } from "../types/index.js";
+import { FAQ_KNOWLEDGE } from "../types/faqs.js";
 import type { ChatCompletionMessageParam } from "openai/resources/chat/completions";
 
 let openaiClient: OpenAI | null = null;
