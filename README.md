@@ -131,3 +131,9 @@ OPENAI_API_KEY=sk-prod-key
 DATABASE_URL=postgres://... # If using Postgres
 NODE_ENV=production
 Update CORS in backend/src/index.ts to your frontend URL.
+
+### 🌐 Live Demo
+
+**Deployed App:** https://spur-ai-chat-ms21.onrender.com
+
+**Note:** It may take 30 seconds for the first load (free tier cold start).
