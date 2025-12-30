@@ -1,13 +1,13 @@
 import { Router } from "express";
 import { z } from "zod";
-import { v4 as uuidv4 } from "uuid";
 import {
   createConversation,
   saveMessage,
   getConversationMessages,
+  conversationExists,
 } from "../db/init";
 import { generateReply } from "../services/llm.service";
-import { ChatRequest, ChatResponse } from "../types";
+import { ChatResponse } from "../types";
 
 const router = Router();
 
@@ -22,20 +22,34 @@ const chatSchema = z.object({
 
 router.post("/message", async (req, res) => {
   try {
+    console.log("📨 Received message request:", {
+      body: req.body,
+      hasMessage: !!req.body?.message,
+    });
     const { message, sessionId } = chatSchema.parse(req.body);
 
     let conversationId = sessionId;
-    if (!conversationId) {
+    // Check if conversation exists, create if not
+    if (conversationId) {
+      // Verify the conversation exists in DB
+      const exists = conversationExists(conversationId);
+      if (!exists) {
+        console.log(
+          "⚠️ Session ID provided but conversation doesn't exist, creating new one"
+        );
+        conversationId = createConversation();
+      }
+    } else {
       conversationId = createConversation();
     }
 
     // Save user message
     const userMsg = saveMessage(conversationId, "user", message);
 
-    // Get history (up to now)
+    // Get history
     const history = getConversationMessages(conversationId).filter(
       (m) => m.id !== userMsg.id
-    ); // Exclude just-saved
+    );
 
     // Generate AI reply
     const replyText = await generateReply(history, message);
@@ -43,7 +57,6 @@ router.post("/message", async (req, res) => {
     // Save AI message
     const aiMsg = saveMessage(conversationId, "ai", replyText);
 
-    // Response
     const response: ChatResponse = {
       reply: replyText,
       sessionId: conversationId,
@@ -51,15 +64,21 @@ router.post("/message", async (req, res) => {
 
     res.json(response);
   } catch (error) {
+    console.error("❌ Chat Route Error:", error);
     if (error instanceof z.ZodError) {
-      return res.status(400).json({ error: error.errors[0].message });
+      return res.status(400).json({ error: error.issues[0].message });
     }
-    console.error("Chat Error:", error);
+
+    if (error instanceof Error) {
+      console.error("Error name:", error.name);
+      console.error("Error message:", error.message);
+      console.error("Error stack:", error.stack);
+    }
+
     res.status(500).json({ error: "Internal server error—try again." });
   }
 });
 
-// Bonus: GET /conversations/:id/messages (for history on reload)
 router.get("/:id/messages", (req, res) => {
   try {
     const { id } = z

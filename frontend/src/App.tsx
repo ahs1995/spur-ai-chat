@@ -1,15 +1,11 @@
-import { useState } from "react";
+import ChatWidget from "./components/ChatWidget";
 
 function App() {
-  const [count, setCount] = useState(0);
-
   return (
-    <div className="App">
-      <h1>Spur AI Chat Demo</h1>
-      <p>Backend connected? Check console.</p>
-      <button onClick={() => setCount((count) => count + 1)}>
-        Count: {count}
-      </button>
+    <div className="min-h-screen bg-gray-100 p-8">
+      <h1 className="text-2xl font-bold mb-4">E-Shop Demo</h1>
+      <p>Chat with our AI support agent (bottom-right widget).</p>
+      <ChatWidget />
     </div>
   );
 }
